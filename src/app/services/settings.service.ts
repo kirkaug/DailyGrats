@@ -5,7 +5,7 @@ import { StorageService } from './storage.service';
 
 const SETTINGS_KEY = 'app_settings';
 
-const DEFAULT_SETTINGS: AppSettings = {
+export const DEFAULT_SETTINGS: AppSettings = {
   notifications: {
     enabled: false,
     time: '20:00',

@@ -208,4 +208,42 @@ describe('JournalService', () => {
     await service.addAiReflection(created.id, 'Thoughtful reflection');
     expect(compressCalls).toBe(1);
   });
+
+  it('validates all entries in importEntries before persisting so invalid batches do not partially write to storage', async () => {
+    const store = new Map<string, unknown>();
+    const mockStorage: Partial<StorageService> = {
+      keys: async () => Array.from(store.keys()),
+      get: async <T>(key: string) => (store.get(key) as T) ?? null,
+      set: async (key: string, value: unknown) => {
+        store.set(key, value);
+      },
+      remove: async (key: string) => {
+        store.delete(key);
+      }
+    };
+
+    const service = new JournalService(mockStorage as StorageService);
+
+    const invalidBatch = JSON.stringify({
+      version: 1,
+      entries: [
+        {
+          id: 'valid-first',
+          date: '2026-10-20T10:00:00Z',
+          content: 'This first entry is valid'
+        },
+        {
+          id: 'invalid-second',
+          date: 'not-a-valid-date',
+          content: 'This second entry has an invalid date'
+        }
+      ]
+    });
+
+    await expect(service.importEntries(invalidBatch)).rejects.toThrow(
+      'Invalid date for entry "invalid-second".'
+    );
+    expect(store.size).toBe(0);
+    expect((await service.getEntries()).length).toBe(0);
+  });
 });

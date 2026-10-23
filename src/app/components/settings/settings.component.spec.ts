@@ -3,21 +3,9 @@ import { Router } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import { SettingsComponent } from './settings.component';
 import { JournalService } from '../../services/journal.service';
-import { SettingsService } from '../../services/settings.service';
+import { DEFAULT_SETTINGS, SettingsService } from '../../services/settings.service';
 import { NotificationService } from '../../services/notification.service';
 import { AppSettings, JournalEntry } from '../../models/journal-entry.model';
-
-const DEFAULT_SETTINGS: AppSettings = {
-  notifications: {
-    enabled: false,
-    time: '20:00',
-    days: [0, 1, 2, 3, 4, 5, 6]
-  },
-  aiReflectionEnabled: true,
-  aiApiEndpoint: '',
-  aiApiKey: '',
-  theme: 'auto'
-};
 
 describe('SettingsComponent', () => {
   it('uses native share sheet when exporting on a native platform', async () => {
@@ -126,6 +114,10 @@ describe('SettingsComponent', () => {
     const component = fixture.componentInstance;
     await component.ngOnInit();
 
+    // Blurring without typing should not trigger a storage write
+    await component.flushPendingAiConfig();
+    expect(updateSettingsCount).toBe(0);
+
     component.settings.aiApiKey = 'k';
     component.onAiConfigInput();
     component.settings.aiApiKey = 'ke';
@@ -135,10 +127,14 @@ describe('SettingsComponent', () => {
 
     expect(updateSettingsCount).toBe(0);
 
-    await component.updateAiConfig();
+    await component.flushPendingAiConfig();
     expect(updateSettingsCount).toBe(1);
     expect(scheduleCount).toBe(0);
     expect(cancelCount).toBe(0);
+
+    // Subsequent blur after flush should be a no-op
+    await component.flushPendingAiConfig();
+    expect(updateSettingsCount).toBe(1);
 
     await component.updateTheme('dark');
     expect(updateSettingsCount).toBe(2);

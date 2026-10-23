@@ -5,20 +5,8 @@ import { EntryDetailComponent } from './entry-detail.component';
 import { JournalService } from '../../services/journal.service';
 import { PhotoService } from '../../services/photo.service';
 import { AiReflectionService } from '../../services/ai-reflection.service';
-import { SettingsService } from '../../services/settings.service';
+import { DEFAULT_SETTINGS, SettingsService } from '../../services/settings.service';
 import { AppSettings, JournalEntry } from '../../models/journal-entry.model';
-
-const DEFAULT_SETTINGS: AppSettings = {
-  notifications: {
-    enabled: false,
-    time: '20:00',
-    days: [0, 1, 2, 3, 4, 5, 6]
-  },
-  aiReflectionEnabled: true,
-  aiApiEndpoint: '',
-  aiApiKey: '',
-  theme: 'auto'
-};
 
 describe('EntryDetailComponent', () => {
   it('generates and saves AI reflection on a new entry', async () => {
@@ -139,5 +127,11 @@ describe('EntryDetailComponent', () => {
     expect(backBtn.getAttribute('aria-label')).toBe('Back to entries');
     expect(deleteBtn.getAttribute('aria-label')).toBe('Delete entry');
     expect(removePhotoBtn.getAttribute('aria-label')).toBe('Remove photo');
+
+    // Verify Escape key closes photo options dropdown
+    fixture.componentInstance.togglePhotoOptions();
+    expect(fixture.componentInstance.showPhotoOptions).toBe(true);
+    fixture.componentInstance.onEscapeKey();
+    expect(fixture.componentInstance.showPhotoOptions).toBe(false);
   });
 });

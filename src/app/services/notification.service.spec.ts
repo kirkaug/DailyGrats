@@ -1,18 +1,5 @@
 import { NotificationService } from './notification.service';
-import { SettingsService } from './settings.service';
-import { AppSettings } from '../models/journal-entry.model';
-
-const DEFAULT_SETTINGS: AppSettings = {
-  notifications: {
-    enabled: false,
-    time: '20:00',
-    days: [0, 1, 2, 3, 4, 5, 6]
-  },
-  aiReflectionEnabled: true,
-  aiApiEndpoint: '',
-  aiApiKey: '',
-  theme: 'auto'
-};
+import { DEFAULT_SETTINGS, SettingsService } from './settings.service';
 
 describe('NotificationService', () => {
   it('computes future notification dates on web so notifications do not fire immediately on page load', async () => {

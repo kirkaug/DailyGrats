@@ -180,9 +180,27 @@ export class StorageService {
               db.createObjectStore(PHOTO_STORE_NAME);
             }
           };
-          request.onsuccess = () => resolve(request.result);
-          request.onerror = () => resolve(null);
+          request.onsuccess = () => {
+            const db = request.result;
+            db.onclose = () => {
+              this.dbPromise = null;
+            };
+            db.onversionchange = () => {
+              db.close();
+              this.dbPromise = null;
+            };
+            resolve(db);
+          };
+          request.onerror = () => {
+            this.dbPromise = null;
+            resolve(null);
+          };
+          request.onblocked = () => {
+            this.dbPromise = null;
+            resolve(null);
+          };
         } catch {
+          this.dbPromise = null;
           resolve(null);
         }
       });

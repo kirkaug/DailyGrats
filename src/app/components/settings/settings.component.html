@@ -50,6 +50,7 @@
             <div class="days-selector">
               @for (day of daysOfWeek; track day.value) {
                 <button
+                  type="button"
                   class="day-btn"
                   [class.selected]="isDaySelected(day.value)"
                   (click)="toggleDay(day.value)"
@@ -94,7 +95,7 @@
               placeholder="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent"
               [(ngModel)]="settings.aiApiEndpoint"
               (ngModelChange)="onAiConfigInput()"
-              (blur)="updateAiConfig()"
+              (blur)="flushPendingAiConfig()"
             />
           </div>
 
@@ -109,7 +110,7 @@
               placeholder="Enter your Gemini API key"
               [(ngModel)]="settings.aiApiKey"
               (ngModelChange)="onAiConfigInput()"
-              (blur)="updateAiConfig()"
+              (blur)="flushPendingAiConfig()"
             />
           </div>
         </div>
@@ -129,6 +130,7 @@
         </div>
         <div class="theme-selector">
           <button
+            type="button"
             class="theme-btn"
             [class.selected]="settings.theme === 'light'"
             (click)="updateTheme('light')"
@@ -136,6 +138,7 @@
             Light
           </button>
           <button
+            type="button"
             class="theme-btn"
             [class.selected]="settings.theme === 'dark'"
             (click)="updateTheme('dark')"
@@ -143,6 +146,7 @@
             Dark
           </button>
           <button
+            type="button"
             class="theme-btn"
             [class.selected]="settings.theme === 'auto'"
             (click)="updateTheme('auto')"

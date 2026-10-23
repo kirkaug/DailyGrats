@@ -42,7 +42,7 @@
       }
 
       <div class="photo-actions">
-        <button class="add-photo-btn" (click)="togglePhotoOptions()">
+        <button type="button" class="add-photo-btn" (click)="togglePhotoOptions()">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
             <circle cx="8.5" cy="8.5" r="1.5"></circle>
@@ -53,8 +53,8 @@
 
         @if (showPhotoOptions) {
           <div class="photo-options">
-            <button (click)="takePhoto()">Take Photo</button>
-            <button (click)="selectPhoto()">Choose from Gallery</button>
+            <button type="button" (click)="takePhoto()">Take Photo</button>
+            <button type="button" (click)="selectPhoto()">Choose from Gallery</button>
           </div>
         }
       </div>
@@ -73,6 +73,7 @@
           </div>
         }
         <button
+          type="button"
           class="generate-reflection-btn"
           (click)="generateReflection()"
           [disabled]="isGeneratingReflection || !content.trim()"
@@ -89,8 +90,8 @@
     }
 
     <div class="action-buttons">
-      <button class="cancel-btn" (click)="cancel()">Cancel</button>
-      <button class="save-btn" (click)="save()" [disabled]="!content.trim()">
+      <button type="button" class="cancel-btn" (click)="cancel()">Cancel</button>
+      <button type="button" class="save-btn" (click)="save()" [disabled]="!content.trim()">
         Save Entry
       </button>
     </div>

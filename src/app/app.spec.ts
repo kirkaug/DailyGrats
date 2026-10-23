@@ -2,20 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { App } from './app';
 import { NotificationService } from './services/notification.service';
-import { SettingsService } from './services/settings.service';
+import { DEFAULT_SETTINGS, SettingsService } from './services/settings.service';
 import { AppSettings } from './models/journal-entry.model';
-
-const DEFAULT_SETTINGS: AppSettings = {
-  notifications: {
-    enabled: false,
-    time: '20:00',
-    days: [0, 1, 2, 3, 4, 5, 6]
-  },
-  aiReflectionEnabled: true,
-  aiApiEndpoint: '',
-  aiApiKey: '',
-  theme: 'auto'
-};
 
 describe('App', () => {
   let mockNotificationService: Partial<NotificationService>;

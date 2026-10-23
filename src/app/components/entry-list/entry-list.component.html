@@ -4,7 +4,7 @@
       <img src="icon.svg" alt="DailyGrats logo" class="app-logo" />
       <h1>DailyGrats</h1>
     </div>
-    <button class="settings-btn" routerLink="/settings" aria-label="Settings" title="Settings">
+    <button type="button" class="settings-btn" routerLink="/settings" aria-label="Settings" title="Settings">
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width="22"
@@ -67,17 +67,18 @@
   @if (!loading && filteredEntries.length > 0) {
     <div class="entries-grid">
       @for (entry of filteredEntries; track entry.id) {
+        @let formattedDate = formatDate(entry.date);
         <div
           class="entry-card"
           role="button"
           tabindex="0"
-          [attr.aria-label]="'View entry from ' + formatDate(entry.date)"
+          [attr.aria-label]="'View entry from ' + formattedDate"
           (click)="viewEntry(entry)"
           (keydown.enter)="viewEntry(entry)"
           (keydown.space)="$event.preventDefault(); viewEntry(entry)"
         >
           <div class="entry-card-header">
-            <div class="entry-date">{{ formatDate(entry.date) }}</div>
+            <div class="entry-date">{{ formattedDate }}</div>
             @if (selectedFilter !== 'all') {
               <span class="entry-increment-badge">
                 {{ getIncrementLabel(entry.date) }}
@@ -108,7 +109,7 @@
     </div>
   }
 
-  <button class="fab" (click)="createEntry()" aria-label="New Gratitude Entry" title="New Entry">
+  <button type="button" class="fab" (click)="createEntry()" aria-label="New Gratitude Entry" title="New Entry">
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <line x1="12" y1="5" x2="12" y2="19"></line>
       <line x1="5" y1="12" x2="19" y2="12"></line>

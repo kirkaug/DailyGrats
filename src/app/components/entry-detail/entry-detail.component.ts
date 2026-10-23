@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, Optional } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit, Optional } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { JournalService } from '../../services/journal.service';
@@ -113,6 +113,26 @@ export class EntryDetailComponent implements OnInit {
 
   togglePhotoOptions(): void {
     this.showPhotoOptions = !this.showPhotoOptions;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.showPhotoOptions) {
+      this.showPhotoOptions = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    if (!this.showPhotoOptions) {
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    if (target && !target.closest('.photo-actions')) {
+      this.showPhotoOptions = false;
+      this.cdr.markForCheck();
+    }
   }
 
   async generateReflection(): Promise<void> {

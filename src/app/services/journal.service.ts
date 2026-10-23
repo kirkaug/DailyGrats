@@ -198,8 +198,8 @@ export class JournalService {
       currentEntries.map(entry => [entry.id, entry])
     );
 
-    let added = 0;
-    let updated = 0;
+    // First pass: validate and normalize all entries before mutating storage
+    const validatedEntries: JournalEntry[] = [];
 
     for (const item of rawEntries) {
       if (!item || typeof item !== 'object') {
@@ -225,17 +225,22 @@ export class JournalService {
       const createdAt = raw['createdAt'] ? new Date(String(raw['createdAt'])) : date;
       const updatedAt = raw['updatedAt'] ? new Date(String(raw['updatedAt'])) : now;
 
-      const photoUrl =
-        typeof raw['photoUrl'] === 'string' && raw['photoUrl'].length > 0
-          ? await this.normalizePhoto(raw['photoUrl'])
-          : undefined;
+      let photoUrl: string | undefined;
+      if (typeof raw['photoUrl'] === 'string' && raw['photoUrl'].length > 0) {
+        if (raw['photoUrl'].startsWith(PHOTO_REF_PREFIX)) {
+          const refId = raw['photoUrl'].slice(PHOTO_REF_PREFIX.length) || id;
+          photoUrl = (await this.storageService.getPhoto?.(refId)) ?? entriesById.get(id)?.photoUrl;
+        } else {
+          photoUrl = await this.normalizePhoto(raw['photoUrl']);
+        }
+      }
 
       const aiReflection =
         typeof raw['aiReflection'] === 'string' && raw['aiReflection'].length > 0
           ? raw['aiReflection']
           : undefined;
 
-      const entry: JournalEntry = {
+      validatedEntries.push({
         id,
         date,
         content: raw['content'],
@@ -243,14 +248,20 @@ export class JournalService {
         aiReflection,
         createdAt: isNaN(createdAt.getTime()) ? date : createdAt,
         updatedAt: isNaN(updatedAt.getTime()) ? now : updatedAt
-      };
+      });
+    }
 
-      const existed = entriesById.has(id);
-      if (!photoUrl) {
-        await this.storageService.removePhoto?.(id);
+    // Second pass: persist all validated entries
+    let added = 0;
+    let updated = 0;
+
+    for (const entry of validatedEntries) {
+      const existed = entriesById.has(entry.id);
+      if (!entry.photoUrl) {
+        await this.storageService.removePhoto?.(entry.id);
       }
       await this.persistEntry(entry);
-      entriesById.set(id, entry);
+      entriesById.set(entry.id, entry);
 
       if (existed) {
         updated++;
@@ -294,7 +305,11 @@ export class JournalService {
 
   private async persistEntry(entry: JournalEntry): Promise<void> {
     const key = `${ENTRY_KEY_PREFIX}${entry.id}`;
-    if (entry.photoUrl && typeof this.storageService.setPhoto === 'function') {
+    if (
+      entry.photoUrl &&
+      !entry.photoUrl.startsWith(PHOTO_REF_PREFIX) &&
+      typeof this.storageService.setPhoto === 'function'
+    ) {
       const photoRef = await this.storageService.setPhoto(entry.id, entry.photoUrl);
       await this.storageService.set(key, { ...entry, photoUrl: photoRef });
     } else {

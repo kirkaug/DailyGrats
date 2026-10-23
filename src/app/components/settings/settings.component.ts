@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, OnDestroy, OnInit, Optional } from '@angu
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
-import { SettingsService } from '../../services/settings.service';
+import { DEFAULT_SETTINGS, SettingsService } from '../../services/settings.service';
 import { NotificationService } from '../../services/notification.service';
 import { JournalService } from '../../services/journal.service';
 import { DialogService } from '../../services/dialog.service';
@@ -19,15 +19,11 @@ const AI_CONFIG_DEBOUNCE_MS = 300;
 })
 export class SettingsComponent implements OnInit, OnDestroy {
   settings: AppSettings = {
+    ...DEFAULT_SETTINGS,
     notifications: {
-      enabled: false,
-      time: '20:00',
-      days: [0, 1, 2, 3, 4, 5, 6]
-    },
-    aiReflectionEnabled: true,
-    aiApiEndpoint: '',
-    aiApiKey: '',
-    theme: 'auto'
+      ...DEFAULT_SETTINGS.notifications,
+      days: [...DEFAULT_SETTINGS.notifications.days]
+    }
   };
 
   daysOfWeek = [
@@ -134,6 +130,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.aiConfigDebounceTimer = undefined;
       void this.updateAiConfig();
     }, AI_CONFIG_DEBOUNCE_MS);
+  }
+
+  async flushPendingAiConfig(): Promise<void> {
+    if (this.aiConfigDebounceTimer !== undefined) {
+      await this.updateAiConfig();
+    }
   }
 
   async updateAiConfig(): Promise<void> {
