@@ -1,7 +1,11 @@
 .entry-list-container {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg-gradient);
-  padding-bottom: 80px;
+  padding-top: var(--safe-top);
+  padding-right: var(--safe-right);
+  padding-bottom: calc(96px + var(--safe-bottom));
+  padding-left: var(--safe-left);
 }
 
 .app-header {
@@ -225,8 +229,8 @@
 
 .fab {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
+  bottom: calc(24px + var(--safe-bottom));
+  right: calc(24px + var(--safe-right));
   width: 64px;
   height: 64px;
   border-radius: 50%;
