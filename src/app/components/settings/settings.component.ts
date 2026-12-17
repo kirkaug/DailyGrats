@@ -1,7 +1,9 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, Optional } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, InjectionToken, OnDestroy, OnInit, Optional } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
+import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { DEFAULT_SETTINGS, SettingsService } from '../../services/settings.service';
 import { NotificationService } from '../../services/notification.service';
 import { JournalService } from '../../services/journal.service';
@@ -9,6 +11,23 @@ import { DialogService } from '../../services/dialog.service';
 import { AppSettings } from '../../models/journal-entry.model';
 
 const AI_CONFIG_DEBOUNCE_MS = 300;
+
+export const FILESYSTEM_PLUGIN = new InjectionToken<Pick<typeof Filesystem, 'writeFile'>>(
+  'FILESYSTEM_PLUGIN',
+  {
+    providedIn: 'root',
+    factory: () => ({
+      writeFile: options => Filesystem.writeFile(options)
+    })
+  }
+);
+
+export const SHARE_PLUGIN = new InjectionToken<Pick<typeof Share, 'share'>>('SHARE_PLUGIN', {
+  providedIn: 'root',
+  factory: () => ({
+    share: options => Share.share(options)
+  })
+});
 
 @Component({
   selector: 'app-settings',
@@ -48,7 +67,17 @@ export class SettingsComponent implements OnInit, OnDestroy {
     private journalService: JournalService,
     private router: Router,
     private cdr: ChangeDetectorRef,
-    @Optional() private dialogService?: DialogService
+    @Optional() private dialogService?: DialogService,
+    @Optional()
+    @Inject(FILESYSTEM_PLUGIN)
+    private filesystemPlugin: Pick<typeof Filesystem, 'writeFile'> = {
+      writeFile: options => Filesystem.writeFile(options)
+    },
+    @Optional()
+    @Inject(SHARE_PLUGIN)
+    private sharePlugin: Pick<typeof Share, 'share'> = {
+      share: options => Share.share(options)
+    }
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -117,6 +146,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
     return this.settings.notifications.days.includes(day);
   }
 
+  async toggleSkipIfEntryToday(): Promise<void> {
+    await this.saveSettings(true);
+    this.cdr.markForCheck();
+  }
+
   async toggleAiReflection(): Promise<void> {
     this.settings.aiReflectionEnabled = !this.settings.aiReflectionEnabled;
     await this.saveSettings(false);
@@ -168,7 +202,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       const count = entries.length;
       this.importExportMessage = `Exported ${count} ${count === 1 ? 'entry' : 'entries'} successfully.`;
     } catch (error: unknown) {
-      if (error instanceof Error && error.name === 'AbortError') {
+      if (this.isShareCancelledError(error)) {
         // User dismissed native share sheet
         return;
       }
@@ -181,42 +215,33 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
   }
 
+  private isShareCancelledError(error: unknown): boolean {
+    if (!error || typeof error !== 'object') {
+      return false;
+    }
+    const err = error as { name?: string; message?: string };
+    return (
+      err.name === 'AbortError' ||
+      (typeof err.message === 'string' && err.message.toLowerCase().includes('cancel'))
+    );
+  }
+
   private async saveOrShareExportFile(fileName: string, jsonData: string): Promise<void> {
     if (Capacitor.isNativePlatform()) {
-      const plugins = (Capacitor as unknown as {
-        Plugins?: Record<string, Record<string, (...args: unknown[]) => Promise<unknown>>>;
-      }).Plugins;
+      const writeResult = await this.filesystemPlugin.writeFile({
+        path: fileName,
+        data: jsonData,
+        directory: Directory.Cache,
+        encoding: Encoding.UTF8
+      });
 
-      const filesystem = plugins?.['Filesystem'];
-      const share = plugins?.['Share'];
-
-      if (filesystem?.['writeFile'] && share?.['share']) {
-        const writeResult = (await filesystem['writeFile']({
-          path: fileName,
-          data: jsonData,
-          directory: 'CACHE',
-          encoding: 'utf8'
-        })) as { uri?: string };
-
-        if (writeResult?.uri) {
-          await share['share']({
-            title: 'DailyGrats Backup',
-            url: writeResult.uri,
-            dialogTitle: 'Export Gratitude Entries'
-          });
-          return;
-        }
-      }
-
-      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof File !== 'undefined') {
-        const file = new File([jsonData], fileName, { type: 'application/json' });
-        if (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            title: 'DailyGrats Backup',
-            files: [file]
-          });
-          return;
-        }
+      if (writeResult?.uri) {
+        await this.sharePlugin.share({
+          title: 'DailyGrats Backup',
+          files: [writeResult.uri],
+          dialogTitle: 'Export Gratitude Entries'
+        });
+        return;
       }
     }
 

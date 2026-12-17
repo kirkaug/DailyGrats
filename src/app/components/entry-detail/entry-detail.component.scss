@@ -1,18 +1,7 @@
-.entry-detail-container {
-  min-height: 100vh;
-  min-height: 100dvh;
-  background: var(--bg-gradient);
-  padding-top: var(--safe-top);
-  padding-right: var(--safe-right);
-  padding-bottom: calc(24px + var(--safe-bottom));
-  padding-left: var(--safe-left);
-}
-
 .detail-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px;
   color: white;
 
   h2 {
@@ -43,6 +32,10 @@
   }
 }
 
+.entry-form-scroll {
+  padding-bottom: calc(24px + var(--safe-bottom));
+}
+
 .entry-form {
   max-width: 800px;
   margin: 0 auto;
@@ -62,6 +55,7 @@
 
   textarea {
     width: 100%;
+    min-height: 180px;
     padding: 16px;
     border: none;
     border-radius: 16px;
@@ -265,5 +259,10 @@
 @media (max-width: 768px) {
   .entry-form {
     padding: 12px;
+  }
+
+  .form-group textarea {
+    min-height: 120px;
+    height: clamp(120px, 28dvh, 220px);
   }
 }

@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   webDir: 'dist/daily-grats/browser',
   plugins: {
     SystemBars: {
-      insetsHandling: 'css',
+      insetsHandling: 'disable',
       style: 'DARK'
     }
   }

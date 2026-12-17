@@ -39,8 +39,8 @@ test.describe('Settings Page (Notifications, Theme, Data Management & Persistenc
     await page.goto('/settings');
 
     const reminderSection = page.locator('.settings-section', { hasText: 'Daily Reminders' });
-    const reminderToggle = reminderSection.locator('label.toggle-switch');
-    const reminderCheckbox = reminderToggle.locator('input[type="checkbox"]');
+    const reminderToggle = reminderSection.locator('label.toggle-switch').first();
+    const reminderCheckbox = reminderSection.getByLabel('Enable Reminders');
 
     await expect(reminderCheckbox).not.toBeChecked();
     await reminderToggle.click();
@@ -59,13 +59,21 @@ test.describe('Settings Page (Notifications, Theme, Data Management & Persistenc
     await sunBtn.click();
     await expect(sunBtn).not.toHaveClass(/selected/);
 
-    // Reload and verify reminder time and day selection persisted in CapacitorStorage
+    // Verify "Skip if Already Journaled Today" defaults to enabled and persists when toggled
+    const skipToggle = reminderSection.locator('.subsettings label.toggle-switch');
+    const skipCheckbox = reminderSection.getByLabel('Skip if Already Journaled Today');
+    await expect(skipCheckbox).toBeChecked();
+    await skipToggle.click();
+    await expect(skipCheckbox).not.toBeChecked();
+
+    // Reload and verify reminder time, days, and skip-today option persisted in CapacitorStorage
     await page.reload();
     await expect(reminderCheckbox).toBeChecked();
     await expect(page.locator('input.time-input[type="time"]')).toHaveValue('08:30');
     await expect(page.locator('.days-selector .day-btn', { hasText: 'Sun' })).not.toHaveClass(
       /selected/
     );
+    await expect(skipCheckbox).not.toBeChecked();
   });
 
   test('exports, imports, and clears journal entries via Data Management', async ({ page }) => {

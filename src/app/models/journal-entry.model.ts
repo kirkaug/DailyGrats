@@ -24,6 +24,7 @@ export interface NotificationSettings {
   enabled: boolean;
   time: string; // Format: "HH:MM"
   days: number[]; // 0-6, where 0 is Sunday
+  skipIfEntryToday: boolean;
 }
 
 export interface AppSettings {

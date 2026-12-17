@@ -1,17 +1,6 @@
-.settings-container {
-  min-height: 100vh;
-  min-height: 100dvh;
-  background: var(--bg-gradient);
-  padding-top: var(--safe-top);
-  padding-right: var(--safe-right);
-  padding-bottom: calc(24px + var(--safe-bottom));
-  padding-left: var(--safe-left);
-}
-
 .settings-header {
   display: flex;
   align-items: center;
-  padding: 20px;
   color: white;
 
   h1 {
@@ -39,6 +28,10 @@
   .spacer {
     width: 44px;
   }
+}
+
+.settings-scroll {
+  padding-bottom: calc(24px + var(--safe-bottom));
 }
 
 .settings-content {

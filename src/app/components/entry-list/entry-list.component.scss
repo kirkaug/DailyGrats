@@ -1,18 +1,7 @@
-.entry-list-container {
-  min-height: 100vh;
-  min-height: 100dvh;
-  background: var(--bg-gradient);
-  padding-top: var(--safe-top);
-  padding-right: var(--safe-right);
-  padding-bottom: calc(96px + var(--safe-bottom));
-  padding-left: var(--safe-left);
-}
-
 .app-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px;
   color: white;
 
   .app-brand {
@@ -51,6 +40,10 @@
       transform: rotate(45deg);
     }
   }
+}
+
+.entry-list-scroll {
+  padding-bottom: calc(96px + var(--safe-bottom));
 }
 
 .loading {

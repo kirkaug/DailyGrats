@@ -53,4 +53,41 @@ test.describe('Responsive Mobile Viewport & Visual Layout Checks', () => {
 
     expect(lightSurfaceBg).not.toEqual(darkSurfaceBg);
   });
+
+  test('keeps header pinned at top without document scroll shift when viewport shrinks for soft keyboard', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await page.goto('/entry/new');
+
+    const header = page.locator('.detail-header');
+    const textarea = page.locator('textarea#content');
+    await expect(header).toBeVisible();
+    await expect(textarea).toBeVisible();
+
+    const headerBefore = await header.boundingBox();
+    expect(headerBefore).not.toBeNull();
+
+    // Focus textarea and shrink viewport height to simulate Android soft keyboard opening
+    await textarea.click();
+    await page.setViewportSize({ width: 412, height: 480 });
+    await textarea.fill('Writing a gratitude entry while the keyboard is open.');
+
+    const headerAfter = await header.boundingBox();
+    expect(headerAfter).not.toBeNull();
+    expect(headerAfter!.y).toBe(headerBefore!.y);
+
+    // Document itself must never scroll upward
+    const windowScrollY = await page.evaluate(() => window.scrollY);
+    expect(windowScrollY).toBe(0);
+
+    // Even when scrolling the inner form pane to reach Save Entry, header remains pinned
+    const saveBtn = page.locator('button.save-btn');
+    await saveBtn.scrollIntoViewIfNeeded();
+    await expect(saveBtn).toBeVisible();
+
+    const headerAfterScroll = await header.boundingBox();
+    expect(headerAfterScroll!.y).toBe(headerBefore!.y);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
 });

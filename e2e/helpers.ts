@@ -15,6 +15,7 @@ export interface SeedSettings {
     enabled: boolean;
     time: string;
     days: number[];
+    skipIfEntryToday?: boolean;
   };
   aiReflectionEnabled?: boolean;
   aiApiEndpoint?: string;
@@ -60,6 +61,7 @@ export async function seedCapacitorStorage(
           enabled: false,
           time: '20:00',
           days: [0, 1, 2, 3, 4, 5, 6],
+          skipIfEntryToday: true,
           ...(settings.notifications || {}),
         },
         aiReflectionEnabled: settings.aiReflectionEnabled ?? true,

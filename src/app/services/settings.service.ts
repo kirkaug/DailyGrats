@@ -9,7 +9,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   notifications: {
     enabled: false,
     time: '20:00',
-    days: [0, 1, 2, 3, 4, 5, 6] // All days
+    days: [0, 1, 2, 3, 4, 5, 6], // All days
+    skipIfEntryToday: true
   },
   aiReflectionEnabled: true,
   aiApiEndpoint: '',
