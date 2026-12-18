@@ -5,6 +5,10 @@ const config: CapacitorConfig = {
   appName: 'DailyGrats',
   webDir: 'dist/daily-grats/browser',
   plugins: {
+    LocalNotifications: {
+      smallIcon: 'ic_stat_dailygrats',
+      iconColor: '#667EEA'
+    },
     SystemBars: {
       insetsHandling: 'disable',
       style: 'DARK'

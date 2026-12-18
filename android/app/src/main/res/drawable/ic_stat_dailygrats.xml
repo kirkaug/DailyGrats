@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Floating Gratitude Heart -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,11.6C11.4,11.1 7.3,8.2 7.3,5.4C7.3,3.7 8.6,2.5 10.1,2.5C11.0,2.5 11.6,3.0 12,3.6C12.4,3.0 13.0,2.5 13.9,2.5C15.4,2.5 16.7,3.7 16.7,5.4C16.7,8.2 12.6,11.1 12,11.6Z" />
+    <!-- Left Open Journal Page -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4.0,8.0L5.6,8.0C6.3,8.0 6.8,8.4 7.2,9.1C8.1,10.6 9.6,12.0 11.25,13.2L11.25,21.1C9.9,20.2 8.4,19.8 6.5,19.8L4.0,19.8C3.0,19.8 2.2,19.0 2.2,18.0L2.2,9.8C2.2,8.8 3.0,8.0 4.0,8.0Z" />
+    <!-- Right Open Journal Page -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M20.0,8.0L18.4,8.0C17.7,8.0 17.2,8.4 16.8,9.1C15.9,10.6 14.4,12.0 12.75,13.2L12.75,21.1C14.1,20.2 15.6,19.8 17.5,19.8L20.0,19.8C21.0,19.8 21.8,19.0 21.8,18.0L21.8,9.8C21.8,8.8 21.0,8.0 20.0,8.0Z" />
+    <!-- Sparkle Accent -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M19.6,2.2L20.25,3.75L21.8,4.4L20.25,5.05L19.6,6.6L18.95,5.05L17.4,4.4L18.95,3.75Z" />
+</vector>
